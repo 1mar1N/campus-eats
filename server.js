@@ -7,6 +7,8 @@ const pool = require('./db');
 const app = express();
 app.use(cors());
 app.use(express.json());
+const dishesRouter = require('./routes/dishes');
+app.use('/api/dishes', dishesRouter);
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Проверка связи с базой
