@@ -7,6 +7,7 @@ const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
 
 const dishesRouter = require('./routes/dishes');
+const slotsRouter = require('./routes/slots');
 
 const app = express();
 app.use(cors());
@@ -39,6 +40,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/dishes', dishesRouter);
+app.use('/api/slots', slotsRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
