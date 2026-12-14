@@ -3,13 +3,29 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const pool = require('./db');
+const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
+
+const dishesRouter = require('./routes/dishes');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-const dishesRouter = require('./routes/dishes');
-app.use('/api/dishes', dishesRouter);
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Swagger: документация API, строится из комментариев @swagger в routes
+const swaggerSpec = swaggerJsdoc({
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'CampusEats API',
+      version: '1.0.0',
+      description: 'API платформы предзаказа еды в кампусе',
+    },
+  },
+  apis: ['./routes/*.js'],
+});
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Проверка связи с базой
 app.get('/api/health', async (req, res) => {
@@ -21,6 +37,8 @@ app.get('/api/health', async (req, res) => {
     res.status(500).json({ status: 'error', message: 'Нет связи с БД' });
   }
 });
+
+app.use('/api/dishes', dishesRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
