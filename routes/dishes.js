@@ -39,7 +39,7 @@ router.get('/', async (req, res) => {
     // Базовый запрос. WHERE 1=1 позволяет добавлять условия через AND без проверки, первое ли это условие
     let sql = `
       SELECT d.id, d.name, d.description, d.composition, d.price,
-             d.calories, d.photo_url, d.category, d.is_available,
+             d.calories, d.photo_url, d.category, d.is_available, d.dining_point_id,
              dp.name AS dining_point_name
       FROM dishes d
       JOIN dining_points dp ON dp.id = d.dining_point_id

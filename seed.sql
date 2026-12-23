@@ -40,14 +40,18 @@ INSERT INTO dish_dietary_tags (dish_id, tag_id) VALUES
   (8, 1), (8, 2),          -- Салат из овощей: вегетарианское, веганское
   (15, 1), (15, 2), (15, 3); -- Тофу с овощами: вегетарианское, веганское, без глютена
 
--- Слоты времени получения: для каждой точки, на сегодня и завтра,
+-- Слоты времени получения: для каждой точки по 20 января 2027,
 -- с интервалом 15 минут с 11:00 до 14:00
 INSERT INTO pickup_slots (dining_point_id, slot_time, capacity)
 SELECT dp.id, gs, 10
 FROM dining_points dp
 CROSS JOIN generate_series(
   CURRENT_DATE + TIME '11:00',
-  CURRENT_DATE + INTERVAL '1 day' + TIME '14:00',
+  TIMESTAMP '2027-01-20 14:00',
   INTERVAL '15 minutes'
 ) AS gs
-WHERE gs::time BETWEEN TIME '11:00' AND TIME '14:00';
+WHERE gs::time BETWEEN TIME '11:00' AND TIME '14:00'
+  AND NOT EXISTS (
+    SELECT 1 FROM pickup_slots p
+    WHERE p.dining_point_id = dp.id AND p.slot_time = gs
+  );
