@@ -28,13 +28,16 @@ const router = express.Router();
  *         name: tag
  *         schema: { type: string }
  *         description: Диетическая метка (например, Вегетарианское, Без глютена)
+ *       - in: query
+ *         name: pointId
+ *         schema: { type: integer }
  *     responses:
  *       200:
  *         description: Массив блюд
  */
 router.get('/', async (req, res) => {
   try {
-    const { q, category, minPrice, maxPrice, tag } = req.query;
+    const { q, category, minPrice, maxPrice, tag, pointId } = req.query;
 
     // Базовый запрос. WHERE 1=1 позволяет добавлять условия через AND без проверки, первое ли это условие
     let sql = `
@@ -75,6 +78,10 @@ router.get('/', async (req, res) => {
       )`;
     }
 
+if (pointId) {
+  params.push(Number(pointId));
+  sql += ` AND d.dining_point_id = $${params.length}`;
+}
     sql += ' ORDER BY d.name';
 
     const result = await pool.query(sql, params);

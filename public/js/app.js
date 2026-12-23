@@ -18,6 +18,7 @@ async function loadDishes() {
   if ($('categorySelect').value) params.set('category', $('categorySelect').value);
   if ($('tagSelect').value) params.set('tag', $('tagSelect').value);
   if ($('maxPriceInput').value) params.set('maxPrice', $('maxPriceInput').value);
+  if ($('pointSelect').value) params.set('pointId', $('pointSelect').value);
 
   try {
     const response = await fetch(`/api/dishes?${params}`);
@@ -141,7 +142,7 @@ document.addEventListener('click', (event) => {
   if (minus) changeQuantity(Number(minus), -1);
 });
 ['searchInput', 'maxPriceInput'].forEach((id) => $(id).addEventListener('input', loadDishes));
-['categorySelect', 'tagSelect'].forEach((id) => $(id).addEventListener('change', loadDishes));
+['pointSelect', 'categorySelect', 'tagSelect'].forEach((id) => $(id).addEventListener('change', loadDishes));
 $('orderButton').addEventListener('click', createOrder);
 
 loadDishes();
