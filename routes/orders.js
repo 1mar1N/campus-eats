@@ -120,8 +120,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-module.exports = router;
-
 /**
  * @swagger
  * /api/orders/{id}:
@@ -190,3 +188,5 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ message: 'Ошибка при загрузке заказа' });
   }
 });
+
+module.exports = router;
