@@ -7,6 +7,7 @@ const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
 const ordersRouter = require('./routes/orders');
 const usersRouter = require('./routes/users');
+const staffRouter = require('./routes/staff');
 
 const dishesRouter = require('./routes/dishes');
 const slotsRouter = require('./routes/slots');
@@ -45,6 +46,7 @@ app.use('/api/dishes', dishesRouter);
 app.use('/api/slots', slotsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/staff', staffRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

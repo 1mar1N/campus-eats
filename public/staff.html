@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusEats: кабинет точки питания</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+      <span class="navbar-brand">CampusEats: точка питания</span>
+      <a class="btn btn-outline-light btn-sm" href="/">В меню</a>
+    </div>
+  </nav>
+  <main class="container pb-5">
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-6">
+        <label for="userSelect" class="form-label">Сотрудник (демо-вход)</label>
+        <select id="userSelect" class="form-select">
+          <option value="1">Иванова Мария, сотрудник</option>
+          <option value="2">Петров Андрей, сотрудник</option>
+          <option value="3">Соколова Елена, администратор</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="pointSelect" class="form-label">Точка питания</label>
+        <select id="pointSelect" class="form-select"></select>
+      </div>
+    </div>
+    <p id="message" class="text-danger"></p>
+    <h1 class="h4">Текущие заказы</h1>
+    <div id="orders" class="mb-4"></div>
+    <h2 class="h4">Статистика продаж</h2>
+    <p id="totals"></p>
+    <ul id="top" class="list-group"></ul>
+  </main>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
