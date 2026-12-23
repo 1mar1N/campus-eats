@@ -189,4 +189,113 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+// Допустимая цепочка переходов: из какого статуса в какой можно перейти
+const NEXT_STATUS = {
+  accepted: 'cooking',
+  cooking: 'ready',
+  ready: 'picked_up',
+};
+
+// Текст уведомления для клиента
+const STATUS_TEXT = {
+  cooking: 'готовится',
+  ready: 'готов к выдаче',
+  picked_up: 'выдан',
+};
+
+/**
+ * @swagger
+ * /api/orders/{id}/status:
+ *   patch:
+ *     summary: Смена статуса заказа (только сотрудник точки или админ)
+ *     tags: [Orders]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [status, changedBy]
+ *             properties:
+ *               status: { type: string, example: cooking }
+ *               changedBy: { type: integer, description: id сотрудника }
+ *     responses:
+ *       200:
+ *         description: Статус изменён
+ *       403:
+ *         description: Нет прав
+ *       404:
+ *         description: Заказ не найден
+ *       409:
+ *         description: Недопустимый переход статуса
+ */
+router.patch('/:id/status', async (req, res) => {
+  const orderId = Number(req.params.id);
+  const { status, changedBy } = req.body;
+
+  if (!Number.isInteger(orderId) || !status || !changedBy) {
+    return res.status(400).json({ message: 'Не заполнены обязательные поля' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Проверка роли: менять статус может только сотрудник или админ
+    const staff = await client.query('SELECT role FROM users WHERE id = $1', [changedBy]);
+    if (staff.rows.length === 0 || !['staff', 'admin'].includes(staff.rows[0].role)) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ message: 'Нет прав на изменение статуса' });
+    }
+
+    // FOR UPDATE блокирует строку заказа, чтобы два сотрудника не поменяли статус одновременно
+    const current = await client.query(
+      'SELECT id, status, user_id FROM orders WHERE id = $1 FOR UPDATE',
+      [orderId]
+    );
+    if (current.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ message: 'Заказ не найден' });
+    }
+    const order = current.rows[0];
+
+    // Переход разрешён только на следующий шаг цепочки
+    if (NEXT_STATUS[order.status] !== status) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        message: `Нельзя перевести заказ из статуса "${order.status}" в "${status}"`,
+      });
+    }
+
+    await client.query('UPDATE orders SET status = $1 WHERE id = $2', [status, orderId]);
+
+    await client.query(
+      `INSERT INTO order_status_history (order_id, status, changed_by)
+       VALUES ($1, $2, $3)`,
+      [orderId, status, changedBy]
+    );
+
+    // Уведомление клиенту об изменении статуса
+    await client.query(
+      `INSERT INTO notifications (user_id, message)
+       VALUES ($1, $2)`,
+      [order.user_id, `Заказ №${orderId}: ${STATUS_TEXT[status]}`]
+    );
+
+    await client.query('COMMIT');
+    res.json({ id: orderId, status });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error(err);
+    res.status(500).json({ message: 'Ошибка при смене статуса' });
+  } finally {
+    client.release();
+  }
+});
+
 module.exports = router;
