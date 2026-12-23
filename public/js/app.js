@@ -35,8 +35,9 @@ function renderDish(dish) {
   return `
     <div class="col-12 col-sm-6 col-lg-4">
       <div class="card h-100">
+      ${dish.photo_url ? `<img src="${dish.photo_url}" class="card-img-top" alt="${escapeHtml(dish.name)}" style="height: 180px; object-fit: cover">` : ''}
         <div class="card-body">
-          <h5 class="card-title">${escapeHtml(dish.name)}</h5>
+          <h5 class="card-title"><a href="dish.html?id=${dish.id}">${escapeHtml(dish.name)}</a></h5>
           <p class="text-muted small">${escapeHtml(dish.description)}</p>
           <p class="small mb-1">Состав: ${escapeHtml(dish.composition)}</p>
           <p class="small mb-1">Точка: ${escapeHtml(dish.dining_point_name)}</p>
