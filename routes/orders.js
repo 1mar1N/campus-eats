@@ -121,3 +121,72 @@ router.post('/', async (req, res) => {
 });
 
 module.exports = router;
+
+/**
+ * @swagger
+ * /api/orders/{id}:
+ *   get:
+ *     summary: Заказ с позициями и историей статусов
+ *     tags: [Orders]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200:
+ *         description: Заказ найден
+ *       404:
+ *         description: Заказ не найден
+ */
+router.get('/:id', async (req, res) => {
+  const orderId = Number(req.params.id);
+  if (!Number.isInteger(orderId)) {
+    return res.status(400).json({ message: 'Некорректный номер заказа' });
+  }
+
+  try {
+    // Основные данные заказа: точка и время получения
+    const orderResult = await pool.query(
+      `SELECT o.id, o.status, o.total, o.created_at,
+              dp.name AS dining_point_name,
+              ps.slot_time AS pickup_time
+       FROM orders o
+       JOIN dining_points dp ON dp.id = o.dining_point_id
+       JOIN pickup_slots ps ON ps.id = o.pickup_slot_id
+       WHERE o.id = $1`,
+      [orderId]
+    );
+    if (orderResult.rows.length === 0) {
+      return res.status(404).json({ message: 'Заказ не найден' });
+    }
+
+    // Позиции заказа с названиями блюд
+    const itemsResult = await pool.query(
+      `SELECT oi.dish_id, d.name, oi.quantity, oi.unit_price
+       FROM order_items oi
+       JOIN dishes d ON d.id = oi.dish_id
+       WHERE oi.order_id = $1
+       ORDER BY d.name`,
+      [orderId]
+    );
+
+    // История статусов: по ней фронт будет показывать этапы заказа
+    const historyResult = await pool.query(
+      `SELECT status, changed_at
+       FROM order_status_history
+       WHERE order_id = $1
+       ORDER BY changed_at, id`,
+      [orderId]
+    );
+
+    res.json({
+      ...orderResult.rows[0],
+      items: itemsResult.rows,
+      history: historyResult.rows,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Ошибка при загрузке заказа' });
+  }
+});
