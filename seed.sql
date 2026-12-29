@@ -57,3 +57,5 @@ WHERE gs::time BETWEEN TIME '11:00' AND TIME '14:00'
   );
 
 UPDATE dishes SET photo_url = '/img/' || id || '.jpg';
+
+UPDATE users SET password_hash = 'campuseats-demo:5552fa7935b003a98614ad99439e8b0fdf9fc96ca1791ab8e261b707e0ab6c38';

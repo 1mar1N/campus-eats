@@ -1,4 +1,3 @@
-const USER_ID = 4; // демо-студент, как на странице меню
 const STATUS = { accepted: 'Принят', cooking: 'Готовится', ready: 'Готов к выдаче', picked_up: 'Выдан' };
 const container = document.getElementById('orders');
 const message = document.getElementById('message');

@@ -13,6 +13,8 @@ const cardsRouter = require('./routes/cards');
 const dishesRouter = require('./routes/dishes');
 const slotsRouter = require('./routes/slots');
 
+const authRouter = require('./routes/auth');
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -22,6 +24,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: '3.0.0',
+    components: { securitySchemes: { token: { type: 'http', scheme: 'bearer' } } },
+    security: [{ token: [] }],
     info: {
       title: 'CampusEats API',
       version: '1.0.0',
@@ -43,6 +47,8 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+app.use('/api', authRouter.guard);
+app.use('/api/auth', authRouter);
 app.use('/api/dishes', dishesRouter);
 app.use('/api/slots', slotsRouter);
 app.use('/api/orders', ordersRouter);

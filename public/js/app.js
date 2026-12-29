@@ -1,5 +1,4 @@
 // Демо: заказ оформляется от имени студента с id = 4 (входа в систему пока нет)
-const USER_ID = 4;
 
 const $ = (id) => document.getElementById(id);
 let dishes = [];

@@ -1,4 +1,3 @@
-const USER_ID = 4; // демо-студент
 const dishId = Number(new URLSearchParams(location.search).get('id'));
 const $ = (id) => document.getElementById(id);
 let dish;
