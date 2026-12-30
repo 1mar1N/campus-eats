@@ -48,12 +48,23 @@ router.post('/', async (req, res) => {
     // Слот должен принадлежать выбранной точке и быть в будущем
     const slotCheck = await client.query(
       `SELECT id FROM pickup_slots
-       WHERE id = $1 AND dining_point_id = $2 AND slot_time > NOW()`,
+       WHERE id = $1 AND dining_point_id = $2 AND slot_time > NOW() FOR UPDATE`,
       [pickupSlotId, diningPointId]
     );
     if (slotCheck.rows.length === 0) {
       await client.query('ROLLBACK');
       return res.status(400).json({ message: 'Слот недоступен для выбранной точки' });
+    }
+
+    // Лимит мест в слоте
+    const busy = await client.query(
+      `SELECT COUNT(*) >= (SELECT capacity FROM pickup_slots WHERE id = $1) AS full
+       FROM orders WHERE pickup_slot_id = $1`,
+      [pickupSlotId]
+    );
+    if (busy.rows[0].full) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: 'На это время мест нет, выберите другое' });
     }
 
     // Цены берём из базы, а не из запроса клиента
@@ -107,6 +118,13 @@ router.post('/', async (req, res) => {
       `INSERT INTO payments (order_id, amount, method)
        VALUES ($1, $2, 'demo')`,
       [order.id, total]
+    );
+
+    // Уведомление менеджеру точки о новом заказе
+    await client.query(
+      `INSERT INTO notifications (user_id, message)
+       SELECT manager_id, $2 FROM dining_points WHERE id = $1 AND manager_id IS NOT NULL`,
+      [diningPointId, `Новый заказ №${order.id}`]
     );
 
     await client.query('COMMIT');

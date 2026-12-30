@@ -49,6 +49,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api', authRouter.guard);
 app.use('/api/auth', authRouter);
+app.use('/api/account', require('./routes/account'));
 app.use('/api/dishes', dishesRouter);
 app.use('/api/slots', slotsRouter);
 app.use('/api/orders', ordersRouter);

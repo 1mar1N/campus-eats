@@ -29,6 +29,7 @@ router.get('/', async (req, res) => {
       `SELECT id, slot_time, capacity
        FROM pickup_slots
        WHERE dining_point_id = $1 AND slot_time > NOW()
+         AND (SELECT COUNT(*) FROM orders WHERE pickup_slot_id = pickup_slots.id) < capacity
        ORDER BY slot_time`,
       [diningPointId]
     );

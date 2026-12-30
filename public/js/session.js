@@ -30,6 +30,7 @@ function addButton(text, action) {
 }
 if (session) {
   if (session.user.role !== 'student') addButton('Кабинет точки', () => { location.href = '/staff.html'; });
+  addButton('Профиль', () => { location.href = '/account.html'; });
   addButton(`Выйти (${session.user.name.split(' ')[0]})`, logout);
   const select = document.getElementById('userSelect');
   if (select) select.replaceChildren(new Option(session.user.name, session.user.id));
